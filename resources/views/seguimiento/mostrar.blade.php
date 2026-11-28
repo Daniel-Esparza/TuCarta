@@ -12,7 +12,7 @@
                 @foreach ($pasos as $paso)
                     <li class="flex items-center justify-between border-b border-brand-beigeBorder pb-2">
                         <span>{{ $paso->estado_nuevo?->value ?? $paso->estado_nuevo }}</span>
-                        <span class="text-xs text-brand-dark/70">{{ \Illuminate\Support\Carbon::parse($paso->created_at)->format('d/m/Y H:i') }}</span>
+                        <span class="text-xs text-brand-dark/70">{{ \Illuminate\Support\Carbon::parse($paso->created_at, 'UTC')->timezone('America/Mexico_City')->format('d/m/Y H:i') }}</span>
                     </li>
                 @endforeach
             </ol>
