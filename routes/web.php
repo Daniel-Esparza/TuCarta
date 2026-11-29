@@ -23,6 +23,7 @@ use App\Http\Controllers\ProductoDisponibilidadController;
 use App\Http\Middleware\EnsureNegocioAbierto;
 use App\Http\Controllers\GrupoOpcionController;
 use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\PedidoEstadoController;
 use App\Http\Controllers\PedidosPanelController;
 use App\Http\Controllers\SeguimientoPedidoController;
 use Illuminate\Support\Facades\Route;
@@ -166,6 +167,10 @@ Route::domain('{subdominio}.'.$dominio)->middleware(['negocio', 'auth', 'negocio
         Route::get('/', [PedidosPanelController::class, 'index'])->name('index');
         Route::get('{pedido}', [PedidosPanelController::class, 'show'])->name('show');
     });
+
+    // US-21: cambiar el estado de un pedido.
+    Route::patch('pedidos/{pedido}/estado', [PedidoEstadoController::class, 'update'])
+        ->middleware('permiso:avanzar_pedidos')->name('pedidos.estado');
 
     // US-10: métricas del negocio.
     Route::get('/metricas', [MetricasController::class, 'index'])
