@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Rol;
 use App\Exceptions\CorreoNoVinculable;
+use App\Exceptions\SinCorreoDelProveedor;
 use App\Models\CuentaSocial;
 use App\Models\Usuario;
 use App\Services\CuentaSocialService;
@@ -102,5 +103,15 @@ class CuentaSocialTest extends TestCase
 
         app(CuentaSocialService::class)
             ->clienteDesdeProveedor('google', $this->datosDe('g-123', 'ana@example.com', ['email_verified' => true]));
+    }
+
+    public function test_facebook_sin_correo_no_crea_nada(): void
+    {
+        $this->expectException(SinCorreoDelProveedor::class);
+
+        app(CuentaSocialService::class)
+            ->clienteDesdeProveedor('facebook', $this->datosDe('f-999', ''));
+
+        $this->assertSame(0, CuentaSocial::count());
     }
 }

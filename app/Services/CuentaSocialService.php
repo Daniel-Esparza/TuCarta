@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Rol;
 use App\Exceptions\CorreoNoVinculable;
+use App\Exceptions\SinCorreoDelProveedor;
 use App\Models\CuentaSocial;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,11 @@ class CuentaSocialService
         }
 
         return DB::transaction(function () use ($proveedor, $datos) {
+            // Sin correo no hay cuenta nueva ni vínculo posible.
+            if (blank($datos->getEmail())) {
+                throw new SinCorreoDelProveedor();
+            }
+
             $existente = Usuario::where('email', $datos->getEmail())->first();
 
             if ($existente) {

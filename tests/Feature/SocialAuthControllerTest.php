@@ -6,6 +6,7 @@ use App\Enums\Rol;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\FacebookProvider;
 use Laravel\Socialite\Two\GoogleProvider;
 use Laravel\Socialite\Two\User as ProveedorUsuario;
 use Mockery;
@@ -55,7 +56,8 @@ class SocialAuthControllerTest extends TestCase
         $proveedor = $this->googleFalso();
         $proveedor->shouldReceive('redirect')->andReturn(redirect('https://accounts.google.com/fake'));
 
-        $this->get('http://'.$this->dominio().'/auth/google/redirect?volver='.urlencode('https://evil.com/robar'));
+        $this->get('http://'.$this->dominio().'/auth/google/redirect?volver='.urlencode('https://evil.com/robar'))
+            ->assertRedirect('https://accounts.google.com/fake');
 
         $this->assertStringNotContainsString('evil.com', (string) session('social.volver'));
     }
@@ -106,6 +108,25 @@ class SocialAuthControllerTest extends TestCase
 
         $this->withSession(['social.volver' => $volver])
             ->get('http://'.$this->dominio().'/auth/google/callback?code=abc&state=xyz')
+            ->assertRedirect($volver)
+            ->assertSessionHas('aviso');
+
+        $this->assertGuest();
+    }
+
+    public function test_facebook_sin_correo_avisa_y_no_inicia_sesion(): void
+    {
+        $proveedor = Mockery::mock(FacebookProvider::class);
+        Socialite::shouldReceive('driver')->with('facebook')->andReturn($proveedor);
+
+        $datos = new ProveedorUsuario;
+        $datos->map(['id' => 'f-999', 'name' => 'Ana', 'email' => '']);
+        $proveedor->shouldReceive('user')->andReturn($datos);
+
+        $volver = 'http://ana.'.$this->dominio().'/carrito';
+
+        $this->withSession(['social.volver' => $volver])
+            ->get('http://'.$this->dominio().'/auth/facebook/callback?code=abc&state=xyz')
             ->assertRedirect($volver)
             ->assertSessionHas('aviso');
 

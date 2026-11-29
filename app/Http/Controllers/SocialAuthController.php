@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\CorreoNoVinculable;
+use App\Exceptions\SinCorreoDelProveedor;
 use App\Services\CuentaSocialService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,8 @@ class SocialAuthController extends Controller
         try {
             $datos = Socialite::driver($proveedor)->user();
             $usuario = $servicio->clienteDesdeProveedor($proveedor, $datos);
+        } catch (SinCorreoDelProveedor) {
+            return redirect($destino)->with('aviso', 'No pudimos obtener tu correo de '.ucfirst($proveedor).'. Vuelve a intentar dando permiso al correo, o sigue como invitado.');
         } catch (CorreoNoVinculable) {
             return redirect($destino)->with('aviso', 'Ya existe una cuenta con ese correo. Entra con tu contraseña o sigue como invitado.');
         } catch (\Throwable $e) {
