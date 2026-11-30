@@ -16,4 +16,17 @@ class Dominio
 
         return $request->getScheme().'://'.$host.$puerto.$ruta;
     }
+
+    // Solo se regresa a direcciones de TuCarta; cualquier otra lleva al dominio principal.
+    public static function destinoSeguro(?string $url): string
+    {
+        $dominio = config('tucarta.dominio');
+        $host = $url ? parse_url($url, PHP_URL_HOST) : null;
+        $esquema = $url ? parse_url($url, PHP_URL_SCHEME) : null;
+
+        $propio = $host && in_array($esquema, ['http', 'https'], true)
+            && ($host === $dominio || str_ends_with($host, '.'.$dominio));
+
+        return $propio ? $url : self::url();
+    }
 }

@@ -5,29 +5,25 @@
 @endphp
 
 <x-layouts.app title="Consulta tu pedido">
-    <main class="mx-auto mt-6 w-full max-w-md px-4">
+    <div class="mx-auto mt-6 w-full max-w-md">
         @if (! empty($limitado))
-            <p role="alert" class="mb-4 rounded-2xl border border-brand-beigeBorder bg-brand-beigeCard px-4 py-3 text-sm font-medium text-brand-dark">
-                Hiciste demasiadas consultas seguidas. Espera un minuto e inténtalo de nuevo.
-            </p>
+            <x-alerta tipo="error" class="mb-4">Hiciste demasiadas consultas seguidas. Espera un minuto e inténtalo de nuevo.</x-alerta>
         @endif
 
         @if (! empty($noEncontrado))
-            <p role="alert" class="mb-4 rounded-2xl border border-brand-beigeBorder bg-brand-beigeCard px-4 py-3 text-sm font-medium text-brand-dark">
-                No encontramos un pedido con el folio {{ $folio }}. Revisa que esté bien escrito.
-            </p>
+            <x-alerta tipo="error" class="mb-4">No encontramos un pedido con el folio {{ $folio }}. Revisa que esté bien escrito.</x-alerta>
         @endif
 
         <form method="POST" action="{{ route('seguimiento.buscar', ['subdominio' => $subdominioActual]) }}" class="flex flex-col gap-4 rounded-2xl border border-brand-beigeBorder bg-brand-beigeCard p-6">
             @csrf
             <h1 class="text-xl font-extrabold text-brand-dark">Consulta tu pedido</h1>
-            <p class="text-sm text-brand-dark/70">Escribe el folio que te dimos al enviar tu pedido.</p>
+            <p class="text-sm text-brand-dark/70">Escribe el folio de 6 caracteres que te dimos al enviar tu pedido.</p>
 
-            <x-campo nombre="folio" etiqueta="Folio del pedido" required autofocus />
+            <x-campo nombre="folio" etiqueta="Folio del pedido" placeholder="Ej. K7M2QX" required autofocus
+                     maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                     style="text-transform: uppercase" />
 
-            <button type="submit" class="rounded-xl bg-brand-terracotta px-4 py-2.5 text-sm font-bold text-white">
-                Consultar
-            </button>
+            <x-button type="submit" class="w-full">Consultar</x-button>
         </form>
-    </main>
+    </div>
 </x-layouts.app>

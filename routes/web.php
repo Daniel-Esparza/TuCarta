@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AltaNegocioController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegistroClienteController;
 use App\Http\Controllers\AutoRegistroNegocioController;
 use App\Http\Controllers\BandejaPendientesController;
 use App\Http\Controllers\CategoriaController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\ProductoDisponibilidadController;
 use App\Http\Middleware\EnsureNegocioAbierto;
 use App\Http\Controllers\GrupoOpcionController;
 use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\PedidoEstadoController;
 use App\Http\Controllers\PedidosPanelController;
 use App\Http\Controllers\SeguimientoPedidoController;
 use Illuminate\Support\Facades\Route;
@@ -174,6 +176,10 @@ Route::domain('{subdominio}.'.$dominio)->middleware(['negocio', 'auth', 'negocio
         Route::get('{pedido}', [PedidosPanelController::class, 'show'])->name('show');
     });
 
+    // US-21: cambiar el estado de un pedido.
+    Route::patch('pedidos/{pedido}/estado', [PedidoEstadoController::class, 'update'])
+        ->middleware('permiso:avanzar_pedidos')->name('pedidos.estado');
+
     // US-10: métricas del negocio.
     Route::get('/metricas', [MetricasController::class, 'index'])
         ->middleware('permiso:ver_metricas')->name('metricas.index');
@@ -205,4 +211,10 @@ Route::middleware('dominio.principal')->group(function () {
     // US-26a: auto-registro público de negocios (sin sesión)
     Route::get('/registrar-negocio', [AutoRegistroNegocioController::class, 'create'])->name('auto-registro.create');
     Route::post('/registrar-negocio', [AutoRegistroNegocioController::class, 'store'])->name('auto-registro.store');
+
+    // US-25: cuenta única del cliente (opcional)
+    Route::middleware('guest')->group(function () {
+        Route::get('/registro', [RegistroClienteController::class, 'create'])->name('cliente.registro');
+        Route::post('/registro', [RegistroClienteController::class, 'store'])->name('cliente.registro.store');
+    });
 });

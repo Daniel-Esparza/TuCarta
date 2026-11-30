@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Rol;
 use App\Enums\TipoEntrega;
 use App\Models\Pedido;
 use App\Services\PedidoService;
@@ -61,6 +62,11 @@ class PedidoController extends Controller
             direccion: $datos['direccion_entrega'] ?? null,
             referencias: $datos['referencias_entrega'] ?? null,
         );
+
+        // US-25: el pedido de un cliente con sesión queda ligado a su cuenta.
+        if ($request->user()?->rol === Rol::Cliente) {
+            $pedido->update(['cliente_id' => $request->user()->id]);
+        }
 
         return redirect()->route('pedido.gracias')->with([
             'folio' => $pedido->folio,

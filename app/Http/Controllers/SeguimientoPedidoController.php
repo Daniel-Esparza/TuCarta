@@ -51,11 +51,13 @@ class SeguimientoPedidoController extends Controller
 
         $pasos = $pedido->historial()
             ->orderBy('created_at')
+            ->orderBy('id')
             ->get(['estado_nuevo', 'created_at']);
 
         return view('seguimiento.mostrar', [
-            'pedido' => $pedido,
+            'pedido' => $pedido->load('items:id,pedido_id,nombre_item,cantidad'),
             'pasos' => $pasos,
+            'zona' => $negocio->zona_horaria ?: 'America/Mexico_City',
         ]);
     }
 }
