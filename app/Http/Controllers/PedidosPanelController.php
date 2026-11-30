@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ClavePermiso;
 use App\Enums\EstadoPedido;
 use App\Models\Pedido;
 use App\Support\NegocioActual;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
@@ -35,24 +37,28 @@ class PedidosPanelController extends Controller
             'hasta.after_or_equal' => 'La fecha final no puede ser anterior a la inicial.',
         ])->validate();
 
-        $pedidos = Pedido::where('negocio_id', $negocio->id)
+        $pedidos = $this->filtrados($negocio->id, $filtros, $zona)
             ->with('items:id,pedido_id,nombre_item,cantidad')
             ->when($filtros['estado'] ?? null, fn ($consulta, $estado) => $consulta->where('estado', $estado))
-            ->when($filtros['desde'] ?? null, fn ($consulta, $desde) => $consulta
-                ->where('created_at', '>=', Carbon::parse($desde, $zona)->startOfDay()->utc()))
-            ->when($filtros['hasta'] ?? null, fn ($consulta, $hasta) => $consulta
-                ->where('created_at', '<=', Carbon::parse($hasta, $zona)->endOfDay()->utc()))
-            ->when($filtros['folio'] ?? null, fn ($consulta, $folio) => $consulta
-                ->where('folio', mb_strtoupper(trim($folio))))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(20)
             ->withQueryString();
 
+        // Cuántos pedidos hay en cada estado con los demás filtros (fechas y folio).
+        $conteos = $this->filtrados($negocio->id, $filtros, $zona)
+            ->toBase()
+            ->selectRaw('estado, count(*) as total')
+            ->groupBy('estado')
+            ->pluck('total', 'estado')
+            ->map(fn ($total) => (int) $total);
+
         return view('pedidos.index', [
             'pedidos' => $pedidos,
             'zona' => $zona,
             'hayFiltros' => array_filter($filtros) !== [],
+            'conteos' => $conteos,
+            'puedeAvanzar' => $request->user()->tienePermiso(ClavePermiso::AvanzarPedidos),
         ]);
     }
 
@@ -69,6 +75,18 @@ class PedidosPanelController extends Controller
             'pedido' => $pedido,
             'zona' => $this->zona($negocioActual),
         ]);
+    }
+
+    // Pedidos del negocio con los filtros de fechas y folio (el estado se aplica aparte).
+    private function filtrados(int $negocioId, array $filtros, string $zona): Builder
+    {
+        return Pedido::where('negocio_id', $negocioId)
+            ->when($filtros['desde'] ?? null, fn ($consulta, $desde) => $consulta
+                ->where('created_at', '>=', Carbon::parse($desde, $zona)->startOfDay()->utc()))
+            ->when($filtros['hasta'] ?? null, fn ($consulta, $hasta) => $consulta
+                ->where('created_at', '<=', Carbon::parse($hasta, $zona)->endOfDay()->utc()))
+            ->when($filtros['folio'] ?? null, fn ($consulta, $folio) => $consulta
+                ->where('folio', mb_strtoupper(trim($folio))));
     }
 
     private function zona(NegocioActual $negocioActual): string
