@@ -48,6 +48,8 @@ La contraseña de todas es `password`. Se inicia sesión en http://auth.tucarta.
 | `ana@sushi-ana.tucarta.local` | Dueña de Sushi Ana | Todo el panel de su negocio |
 | `marco@tacos-juan.tucarta.local` | Empleado de Tacos Juan | Ver y avanzar pedidos, y marcar agotados |
 
+Los clientes no necesitan cuenta para pedir. Si quieren una, la crean en http://tucarta.localhost/registro o desde la confirmación del pedido, y les sirve en todos los negocios.
+
 Negocios de prueba, cada uno con su menú: http://tacos-juan.tucarta.localhost, http://sushi-ana.tucarta.localhost, http://pizza-nova.tucarta.localhost y http://dragon-z.tucarta.localhost.
 
 ## Recorrido sugerido
@@ -58,6 +60,8 @@ Negocios de prueba, cada uno con su menú: http://tacos-juan.tucarta.localhost, 
 4. **Dueño:** entra con `juan@tacos-juan.tucarta.local`. Edita el perfil y sube un logo, y mira el cambio en http://tacos-juan.tucarta.localhost. Crea categorías y productos con foto, agrégales opciones con precio extra, busca y filtra en **Productos del menú**, marca uno como agotado, define un horario que cruce la medianoche, activa el cierre temporal y da de alta un empleado.
 5. **Separación por negocio:** con la sesión de Juan abre http://sushi-ana.tucarta.localhost/panel. Responde 404, no 403, para no confirmar que existe.
 6. **Moderador:** entra con `moderador@tucarta.local`: la lista de negocios sale vacía y la bandeja de pendientes responde 403.
+7. **Cliente:** en http://tacos-juan.tucarta.localhost agrega productos al carrito, confirma el pedido y ábrelo en WhatsApp. Con el folio, sigue el pedido en **Consulta tu pedido**, al pie de la página.
+8. **Pedidos del negocio:** con la sesión de Juan abre **Pedidos**: filtra por estado o por fechas, avanza el pedido con **Pasar a…** y revisa **Métricas**.
 
 ## Qué incluye
 
@@ -89,8 +93,17 @@ Negocios de prueba, cada uno con su menú: http://tacos-juan.tucarta.localhost, 
 | 9 | US-11b | Página de error propia y aviso de negocio suspendido |
 | 9 | US-12a | Menú público por categorías, en el orden del dueño |
 | 9 | US-12b | Detalle de producto con sus opciones y productos agotados |
+| 10 | US-13 | Carrito del menú público, guardado en el navegador |
+| 10 | US-14a, US-14b | Confirmación del pedido con folio y envío por WhatsApp |
+| 10 | US-20 | Tipo de pedido: en el lugar, para llevar o a domicilio |
+| 11 | US-09 | Bandeja de pedidos del negocio: filtros, conteo por estado y avance desde la lista |
+| 11 | US-21 | Estados del pedido con sus cambios permitidos e historial |
+| 11 | US-10 | Métricas: pedidos, estados, ticket promedio y los más vendidos |
+| 11 | US-15 | Diseño adaptable a celular, tablet y computadora |
+| 11 | US-22 | Consulta pública del pedido por folio |
+| 11 | US-25, US-35 | Cuenta opcional del cliente, con correo o con Google y Facebook |
 
-Llegan en sprints posteriores: carrito y pedidos por WhatsApp (US-13 y US-14). Por eso el bloqueo de pedidos y algunos permisos de empleado se comprueban en rutas de prueba.
+El inicio de sesión con Google y Facebook necesita las llaves de cada proveedor en el `.env` (los nombres están en `.env.example`). Sin llaves, los botones no aparecen y todo lo demás funciona igual.
 
 ## Direcciones
 
@@ -98,6 +111,8 @@ Llegan en sprints posteriores: carrito y pedidos por WhatsApp (US-13 y US-14). P
 |---|---|---|
 | `tucarta.localhost/` | Todos | Landing page |
 | `tucarta.localhost/registrar-negocio` | Todos | Auto-registro de un negocio |
+| `tucarta.localhost/registro` | Clientes | Crear la cuenta opcional del cliente |
+| `tucarta.localhost/privacidad` y `/terminos` | Todos | Política de privacidad y términos |
 | `auth.tucarta.localhost/` | Todos | Login unificado |
 | `auth.tucarta.localhost/panel` | Administrador y moderadores | Panel central |
 | `auth.tucarta.localhost/panel/negocios` | Administrador y moderadores con permiso | Lista y estado de negocios |
@@ -106,10 +121,13 @@ Llegan en sprints posteriores: carrito y pedidos por WhatsApp (US-13 y US-14). P
 | `auth.tucarta.localhost/panel/moderadores` | Administrador | Moderadores y permisos |
 | `{subdominio}.tucarta.localhost/` | Todos | Menú público del negocio |
 | `{subdominio}.tucarta.localhost/producto/{id}` | Todos | Detalle de un producto |
+| `{subdominio}.tucarta.localhost/pedido` | Todos | Confirmar el pedido del carrito |
+| `{subdominio}.tucarta.localhost/seguimiento` | Todos | Consultar un pedido por su folio |
 | `{subdominio}.tucarta.localhost/panel` | Dueño y empleados | Panel del negocio |
 | `{subdominio}.tucarta.localhost/panel/perfil` | Dueño | Perfil y logo |
 | `{subdominio}.tucarta.localhost/panel/categorias` | Dueño | Categorías del menú |
 | `{subdominio}.tucarta.localhost/panel/pedidos` | Dueño y empleados con permiso | Pedidos del negocio |
+| `{subdominio}.tucarta.localhost/panel/metricas` | Dueño y empleados con permiso | Métricas del negocio |
 | `{subdominio}.tucarta.localhost/panel/productos` | Dueño | Productos del menú |
 | `{subdominio}.tucarta.localhost/panel/horarios` | Dueño | Horarios de atención |
 | `{subdominio}.tucarta.localhost/panel/cierre-temporal` | Dueño | Cierre temporal |

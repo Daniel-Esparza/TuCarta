@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Primer arranque solo con Docker: .env, dependencias, llave y base de datos.
+# Arranque solo con Docker: .env, dependencias, llave y base de datos.
+# Sirve igual para el primer arranque y después de un git pull.
 set -e
 
 cd /var/www/html
@@ -13,29 +14,37 @@ if [ ! -f .env ]; then
     como_usuario cp .env.example .env
 fi
 
-if [ ! -f vendor/autoload.php ]; then
+# Dependencias de PHP: la primera vez o si composer.lock cambió (por ejemplo tras un git pull).
+if [ ! -f vendor/autoload.php ] || [ composer.lock -nt vendor/autoload.php ]; then
     como_usuario composer install --no-interaction --prefer-dist
+    como_usuario touch vendor/autoload.php
 fi
 
 if ! grep -qE '^APP_KEY=.+' .env; then
     como_usuario php artisan key:generate --force
 fi
 
-# Enlace public/storage para que se vean los logos de los negocios.
+# Enlace public/storage para que se vean los logos y las fotos.
 if [ ! -e public/storage ]; then
     como_usuario php artisan storage:link
 fi
 
 # Estilos y scripts compilados (el layout usa @vite). Con npm run dev no hace falta.
-if [ ! -f public/build/manifest.json ] && [ ! -f public/hot ]; then
-    if [ ! -x node_modules/.bin/vite ]; then
+if [ ! -f public/hot ]; then
+    if [ ! -x node_modules/.bin/vite ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
         como_usuario npm install --no-audit --no-fund
     fi
-    como_usuario npm run build
+    # Se compila si no existe el resultado o si cambiaron vistas, estilos o scripts.
+    if [ ! -f public/build/manifest.json ] || [ -n "$(find resources package-lock.json -newer public/build/manifest.json -print -quit)" ]; then
+        como_usuario npm run build
+    fi
 fi
 
+# Base de datos: la primera vez crea las tablas con datos de prueba; después solo
+# aplica las migraciones nuevas, sin borrar nada.
 for intento in $(seq 1 30); do
     if estado=$(como_usuario php artisan migrate:status 2>&1); then
+        como_usuario php artisan migrate --force
         break
     fi
     if echo "$estado" | grep -q 'Migration table not found'; then

@@ -90,7 +90,7 @@ class AislamientoPorNegocioTest extends TestCase
     {
         $this->tacos->update(['estado' => 'suspendido']);
         $this->get($this->url('tacos-juan'))->assertOk()->assertSee('no está disponible por el momento');
-        $this->actingAs($this->juan)->get($this->url('tacos-juan', '/panel'))->assertDontSee('Hola Negocio');
+        $this->actingAs($this->juan)->get($this->url('tacos-juan', '/panel'))->assertDontSee('Panel de Tacos Juan');
 
         $this->tacos->update(['estado' => 'pendiente']);
         $this->get($this->url('tacos-juan'))->assertNotFound()->assertDontSee('Tacos Juan');
@@ -109,7 +109,7 @@ class AislamientoPorNegocioTest extends TestCase
         $this->actingAs($this->juan)
             ->get($this->url('tacos-juan', '/panel'))
             ->assertOk()
-            ->assertSee('Hola Negocio')
+            ->assertSee('Panel de Tacos Juan')
             ->assertSee('Tacos')
             ->assertDontSee('Rollos');
     }
