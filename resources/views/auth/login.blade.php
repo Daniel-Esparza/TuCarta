@@ -15,5 +15,11 @@
                 </x-button>
             </div>
         </form>
+
+        <p class="mt-6 text-center text-sm">
+            ¿Vas a pedir y no tienes cuenta?
+            <a href="{{ App\Support\Dominio::url(null, '/registro').($volver ? '?'.http_build_query(['volver' => $volver]) : '') }}"
+               class="font-semibold text-brand-terracotta underline underline-offset-2">Crea una</a>
+        </p>
     </div>
 </x-layouts.app>

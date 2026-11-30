@@ -62,11 +62,12 @@ class SeguimientoPedidoTest extends TestCase
         }
         $pedido->update(['total' => number_format($total, 2, '.', '')]);
 
-        PedidoEstadoHistorial::create([
+        // El paso inicial lleva la misma fecha que el pedido.
+        (new PedidoEstadoHistorial([
             'pedido_id' => $pedido->id,
             'negocio_id' => $negocio->id,
             'estado_nuevo' => EstadoPedido::Recibido,
-        ]);
+        ]))->forceFill(['created_at' => $fecha])->save();
 
         return $pedido;
     }
@@ -92,11 +93,11 @@ class SeguimientoPedidoTest extends TestCase
         $respuesta->assertOk();
         $respuesta->assertSee('Pedido SEG101');
         $respuesta->assertSee('Estado actual:');
-        $respuesta->assertSee(EstadoPedido::Recibido->value);
-        $respuesta->assertSee(EstadoPedido::EnPreparacion->value);
+        $respuesta->assertSee(EstadoPedido::Recibido->etiqueta());
+        $respuesta->assertSee(EstadoPedido::EnPreparacion->etiqueta());
         $respuesta->assertSeeInOrder([
-            EstadoPedido::Recibido->value,
-            EstadoPedido::EnPreparacion->value,
+            EstadoPedido::Recibido->etiqueta(),
+            EstadoPedido::EnPreparacion->etiqueta(),
         ]);
     }
 
@@ -142,7 +143,7 @@ class SeguimientoPedidoTest extends TestCase
         $this->get($this->url($this->negocio, '/seguimiento/'.$pedidoOtro->folio))
             ->assertNotFound()
             ->assertDontSee('Estado actual:')
-            ->assertDontSee(EstadoPedido::EnPreparacion->value);
+            ->assertDontSee(EstadoPedido::EnPreparacion->etiqueta());
 
         $pedidoMismo = $this->pedido($this->negocio, 'MISMO1', EstadoPedido::Recibido, '2026-11-27 12:00');
         $pedidoOtroMismo = $this->pedido($otroNegocio, 'MISMO1', EstadoPedido::Recibido, '2026-11-27 12:00');
@@ -151,8 +152,8 @@ class SeguimientoPedidoTest extends TestCase
         $this->get($this->url($this->negocio, '/seguimiento/'.$pedidoMismo->folio))
             ->assertOk()
             ->assertSee('Pedido MISMO1')
-            ->assertSee(EstadoPedido::Recibido->value)
-            ->assertDontSee(EstadoPedido::EnPreparacion->value);
+            ->assertSee(EstadoPedido::Recibido->etiqueta())
+            ->assertDontSee(EstadoPedido::EnPreparacion->etiqueta());
     }
 
     public function test_al_rebasar_el_limite_de_consultas_aparece_el_aviso(): void

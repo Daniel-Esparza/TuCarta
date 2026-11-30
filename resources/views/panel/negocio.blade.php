@@ -2,7 +2,7 @@
     <div class="flex flex-col gap-6">
         <header class="flex flex-col gap-1">
             <p class="text-xs font-bold uppercase tracking-widest text-brand-terracotta">Panel del negocio</p>
-            <h1 class="text-xl font-extrabold">Hola Negocio</h1>
+            <h1 class="text-xl font-extrabold">Hola, {{ auth()->user()->nombre }}</h1>
             <p class="text-sm text-brand-dark/70">Panel de {{ $negocio->nombre }}. Sesión de {{ auth()->user()->email }}.</p>
         </header>
 

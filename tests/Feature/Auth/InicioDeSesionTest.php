@@ -48,7 +48,7 @@ class InicioDeSesionTest extends TestCase
         $this->entrar($dueno->email)
             ->assertRedirect('http://tacos-juan.'.config('tucarta.dominio').'/panel');
 
-        $this->get('http://tacos-juan.'.config('tucarta.dominio').'/panel')->assertOk()->assertSee('Hola Negocio');
+        $this->get('http://tacos-juan.'.config('tucarta.dominio').'/panel')->assertOk()->assertSee('Panel de '.$negocio->nombre);
     }
 
     public function test_el_cliente_entra_y_vuelve_al_dominio_principal(): void

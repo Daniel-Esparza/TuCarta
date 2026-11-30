@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AltaNegocioController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegistroClienteController;
 use App\Http\Controllers\AutoRegistroNegocioController;
 use App\Http\Controllers\BandejaPendientesController;
 use App\Http\Controllers\CategoriaController;
@@ -210,4 +211,10 @@ Route::middleware('dominio.principal')->group(function () {
     // US-26a: auto-registro público de negocios (sin sesión)
     Route::get('/registrar-negocio', [AutoRegistroNegocioController::class, 'create'])->name('auto-registro.create');
     Route::post('/registrar-negocio', [AutoRegistroNegocioController::class, 'store'])->name('auto-registro.store');
+
+    // US-25: cuenta única del cliente (opcional)
+    Route::middleware('guest')->group(function () {
+        Route::get('/registro', [RegistroClienteController::class, 'create'])->name('cliente.registro');
+        Route::post('/registro', [RegistroClienteController::class, 'store'])->name('cliente.registro.store');
+    });
 });

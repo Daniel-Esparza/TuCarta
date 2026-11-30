@@ -14,9 +14,14 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('auth.login');
+        // US-25: el cliente que entra desde un negocio regresa a esa misma página.
+        if ($request->filled('volver')) {
+            $request->session()->put('url.intended', Dominio::destinoSeguro($request->query('volver')));
+        }
+
+        return view('auth.login', ['volver' => $request->query('volver')]);
     }
 
     public function store(LoginRequest $request): RedirectResponse
@@ -28,17 +33,27 @@ class LoginController extends Controller
         $usuario = $request->user();
         $usuario->forceFill(['last_login' => now()])->save();
 
+        if ($usuario->rol === Rol::Cliente) {
+            return redirect()->intended(self::inicioDe($usuario))
+                ->with('aviso_exito', "Hola de nuevo, {$usuario->nombre}.");
+        }
+
+        $request->session()->forget('url.intended');
+
         return redirect()->to(self::inicioDe($usuario));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        // El cliente se queda en la página donde estaba; su carrito sigue en el navegador.
+        $volver = $request->user()?->rol === Rol::Cliente ? Dominio::destinoSeguro(url()->previous()) : null;
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return $volver ? redirect()->to($volver) : redirect()->route('login');
     }
 
     // A dónde llega cada tipo de cuenta después de iniciar sesión.

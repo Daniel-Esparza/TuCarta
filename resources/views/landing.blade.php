@@ -1,5 +1,5 @@
 {{-- US-31: landing page de TuCarta, dentro del layout compartido (US-34). --}}
-<x-layouts.app title="TuCarta | Consulta la carta y pide por WhatsApp">
+<x-layouts.app title="TuCarta | Consulta la carta y pide por WhatsApp" :pie="false">
     <x-slot:header>
         <nav aria-label="Navegación principal" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium">
             <a href="#como-funciona" class="hover:underline">Cómo funciona</a>
@@ -84,6 +84,8 @@
                 <a href="#inicio" class="hover:underline">Inicio</a>
                 <a href="#como-funciona" class="hover:underline">Cómo funciona</a>
                 <a href="#para-restaurantes" class="hover:underline">Para restaurantes</a>
+                <a href="{{ route('privacidad') }}" class="hover:underline">Privacidad</a>
+                <a href="{{ route('terminos') }}" class="hover:underline">Términos</a>
             </nav>
             <p>&copy; {{ date('Y') }} TuCarta</p>
         </footer>

@@ -40,8 +40,21 @@ class LoginSocialEnPedidoTest extends TestCase
         return 'http://pizza-nova.'.config('tucarta.dominio').$ruta;
     }
 
+    public function test_sin_llaves_configuradas_no_se_muestran_los_botones(): void
+    {
+        config(['services.google.client_id' => null, 'services.facebook.client_id' => null]);
+
+        $this->get($this->url())
+            ->assertOk()
+            ->assertDontSee('Continuar con Google')
+            ->assertDontSee('Continuar con Facebook')
+            ->assertSee('Inicia sesión');
+    }
+
     public function test_un_invitado_ve_los_botones_de_login_social(): void
     {
+        config(['services.google.client_id' => 'id-de-prueba', 'services.facebook.client_id' => 'id-de-prueba']);
+
         $this->get($this->url())
             ->assertOk()
             ->assertSee('Continuar con Google')

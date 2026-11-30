@@ -9,10 +9,10 @@
         <h2 class="text-xs font-bold uppercase tracking-widest">Cambiar estado</h2>
 
         @if (session('status'))
-            <p class="font-semibold text-brand-teal" role="status">{{ session('status') }}</p>
+            <x-alerta>{{ session('status') }}</x-alerta>
         @endif
         @if ($errors->has('estado'))
-            <p class="font-semibold text-brand-terracottaHover" role="alert">{{ $errors->first('estado') }}</p>
+            <x-alerta tipo="error">{{ $errors->first('estado') }}</x-alerta>
         @endif
 
         @if ($siguientes === [])
@@ -20,16 +20,22 @@
         @else
             <div class="flex flex-wrap gap-2">
                 @foreach ($siguientes as $siguiente)
-                    <form method="POST" action="{{ route('pedidos.estado', $pedido) }}"
-                          @if ($siguiente === \App\Enums\EstadoPedido::Cancelado) onsubmit="return confirm('¿Cancelar este pedido?')" @endif>
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="estado" value="{{ $siguiente->value }}">
-                        <button type="submit"
-                                class="rounded-full border px-4 py-2 text-sm font-semibold {{ $siguiente === \App\Enums\EstadoPedido::Cancelado ? 'border-brand-dark/40 text-brand-dark' : 'border-brand-teal bg-brand-teal text-white' }}">
-                            {{ $siguiente === \App\Enums\EstadoPedido::Cancelado ? 'Cancelar pedido' : 'Pasar a '.$siguiente->etiqueta() }}
-                        </button>
-                    </form>
+                    @if ($siguiente === \App\Enums\EstadoPedido::Cancelado)
+                        <x-confirmar :accion="route('pedidos.estado', $pedido)" metodo="PATCH"
+                                     etiqueta="Cancelar pedido"
+                                     titulo="¿Cancelar este pedido?"
+                                     mensaje="El pedido quedará cancelado y ya no podrá cambiar de estado."
+                                     confirmar="Sí, cancelar">
+                            <input type="hidden" name="estado" value="{{ $siguiente->value }}">
+                        </x-confirmar>
+                    @else
+                        <form method="POST" action="{{ route('pedidos.estado', $pedido) }}">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="estado" value="{{ $siguiente->value }}">
+                            <x-button type="submit" variant="teal">Pasar a {{ $siguiente->etiqueta() }}</x-button>
+                        </form>
+                    @endif
                 @endforeach
             </div>
         @endif
