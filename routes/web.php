@@ -7,6 +7,7 @@ use App\Http\Controllers\BandejaPendientesController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\CierreTemporalController;
 use App\Http\Controllers\CopiaOpcionesController;
+use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\HorarioController;
 use App\Http\Controllers\ListadoProductosController;
@@ -65,7 +66,13 @@ Route::domain('auth.'.$dominio)->group(function () {
         });
     });
 });
-
+// Login social en el dominio principal. Un solo callback por proveedor.
+Route::domain($dominio)->group(function () {
+    Route::get('/auth/{proveedor}/redirect', [SocialAuthController::class, 'redirigir'])->name('social.redirect');
+    Route::get('/auth/{proveedor}/callback', [SocialAuthController::class, 'callback'])->name('social.callback');
+        Route::view('/privacidad', 'legal.privacidad')->name('privacidad');
+    Route::view('/terminos', 'legal.terminos')->name('terminos');
+});
 // US-11a: cada negocio vive en {subdominio}.{dominio}. El middleware "negocio" lo identifica
 // por la dirección y lo deja en NegocioActual (ver docs/seguridad-por-negocio.md).
 

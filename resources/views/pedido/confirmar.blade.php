@@ -2,6 +2,8 @@
     <section class="mx-auto mt-6 w-full max-w-md space-y-4 rounded-2xl border border-brand-beigeBorder bg-brand-beigeCard px-6 py-8">
         <h1 class="text-2xl font-extrabold">Confirmar pedido</h1>
 
+        <x-aviso-sesion />
+
         @if ($errors->any())
             <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">
                 @foreach ($errors->all() as $error)
@@ -13,6 +15,10 @@
         {{-- Resumen del carrito guardado en este navegador --}}
         <div id="resumen-carrito" class="space-y-2 rounded-xl border border-brand-beigeBorder bg-white/70 p-4 text-sm"></div>
 
+                @guest
+            <x-login-social />
+        @endguest
+        
         <form method="POST" action="{{ route('pedido.store') }}" class="space-y-4">
             @csrf
             {{-- US-13 llena este campo con el carrito guardado en el navegador --}}
