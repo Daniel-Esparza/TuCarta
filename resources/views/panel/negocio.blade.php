@@ -10,6 +10,9 @@
             @if (auth()->user()->tienePermiso(App\Enums\ClavePermiso::VerPedidos))
                 <x-tarjeta-enlace :href="route('pedidos.index')" titulo="Pedidos">
                     Folio, fecha, productos y total de cada pedido, con filtros.
+                    @if ($porAtender > 0)
+                        <span class="ml-1 inline-flex items-center rounded-full bg-brand-terracotta px-2 py-0.5 text-xs font-bold text-white">{{ $porAtender }} por atender</span>
+                    @endif
                 </x-tarjeta-enlace>
             @endif
 
