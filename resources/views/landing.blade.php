@@ -48,7 +48,7 @@
             <div class="flex flex-col items-start gap-6">
                 <p class="rounded-full bg-brand-teal/10 px-4 py-1.5 text-sm font-bold text-brand-teal">Catálogos digitales para restaurantes</p>
                 <h1 id="titulo-principal" class="text-4xl font-extrabold leading-[1.08] tracking-tight md:text-6xl">
-                    Consulta la carta de tu restaurante y haz tu pedido <span class="text-brand-terracotta">por WhatsApp</span>
+                    Consulta la carta de tu restaurante y haz tu pedido por WhatsApp
                 </h1>
                 <p class="max-w-xl text-lg text-brand-dark/80">
                     Mira la carta, arma tu pedido y envíalo al restaurante por el chat que ya usas todos los días.
