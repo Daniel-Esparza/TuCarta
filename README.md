@@ -36,6 +36,36 @@ Usa esa dirección y no `localhost`: las sesiones se comparten entre los subdomi
 
 Para apagarlo: `docker compose down`. Para borrar también la base de datos: `docker compose down -v`.
 
+### Probar el inicio de sesión con Google (HTTPS local)
+
+Google OAuth no acepta direcciones `.localhost`, por lo que para probar **Continuar con Google** se usa el dominio `lvh.me` (que apunta automáticamente a `127.0.0.1`) junto con HTTPS local:
+
+1. Copia el archivo de ejemplo y agrega en `.env` las variables de HTTPS y las credenciales de Google proporcionadas en la entrega:
+   ```bash
+   cp .env.example .env
+   ```
+   ```env
+   APP_URL=https://lvh.me
+   APP_PORT=8080
+   TUCARTA_DOMINIO=lvh.me
+   COMPOSE_PROFILES=https
+
+   GOOGLE_CLIENT_ID=tu_id
+   GOOGLE_CLIENT_SECRET=tu_secreto
+   GOOGLE_REDIRECT_URI=https://lvh.me
+   ```
+   *(Si el puerto `8080` está ocupado, cámbialo en `APP_PORT`, por ejemplo `8081`).*
+
+2. Genera el certificado SSL local con `mkcert` (ver [docs/servidor.md](docs/servidor.md)) y levanta los contenedores:
+   ```bash
+   chmod +x ./docker/certs/generar-certificado.sh
+   ./docker/certs/generar-certificado.sh
+   docker compose down
+   docker compose up -d
+   ```
+
+3. Abre **https://lvh.me** (acepta la advertencia de certificado local si aparece), agrega un producto al carrito, ve a confirmar el pedido y pulsa **Continuar con Google**.
+
 ## Cuentas de prueba
 
 La contraseña de todas es `password`. Se inicia sesión en http://auth.tucarta.localhost y cada cuenta llega a su panel.
