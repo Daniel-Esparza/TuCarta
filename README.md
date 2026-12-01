@@ -66,7 +66,6 @@ Google OAuth no acepta direcciones `.localhost`, por lo que para probar **Contin
 
 3. Abre **https://lvh.me** (acepta la advertencia de certificado local si aparece), agrega un producto al carrito, ve a confirmar el pedido y pulsa **Continuar con Google**.
 
-
 ## Cuentas de prueba
 
 La contraseña de todas es `password`. Se inicia sesión en http://auth.tucarta.localhost y cada cuenta llega a su panel.
