@@ -78,9 +78,9 @@ La contraseña de todas es `password`. Se inicia sesión en http://auth.tucarta.
 | `ana@sushi-ana.tucarta.local` | Dueña de Sushi Ana | Todo el panel de su negocio |
 | `marco@tacos-juan.tucarta.local` | Empleado de Tacos Juan | Ver y avanzar pedidos, y marcar agotados |
 
-Los clientes no necesitan cuenta para pedir. Si quieren una, la crean en http://tucarta.localhost/registro o desde la confirmación del pedido, y les sirve en todos los negocios.
+Los clientes no necesitan cuenta para pedir. Si quieren una, la crean en https://lvh.me o desde la confirmación del pedido, y les sirve en todos los negocios.
 
-Negocios de prueba, cada uno con su menú: http://tacos-juan.tucarta.localhost, http://sushi-ana.tucarta.localhost, http://pizza-nova.tucarta.localhost y http://dragon-z.tucarta.localhost.
+Negocios de prueba, cada uno con su menú: http://tacos-juan.lvh.me, http://sushi-ana.lvh.me, http://pizza-nova.lvh.me y http://dragon-z.lvh.me
 
 ## Recorrido sugerido
 
