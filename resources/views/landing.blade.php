@@ -127,7 +127,7 @@
                         <summary class="cursor-pointer py-4 font-bold">{{ $pregunta }}</summary>
                         <p class="pb-4 text-brand-dark/80">{{ $respuesta }}</p>
                     </details>
-                @endforeach
+                @endforeach 
             </div>
         </section>
 
