@@ -27,9 +27,10 @@
 <x-layouts.app title="TuCarta | Consulta la carta y pide por WhatsApp" :pie="false">
     <x-slot:header>
         <nav aria-label="Navegación principal" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium">
-            <a href="#como-funciona" class="hover:underline">Cómo funciona</a>
-            <a href="#para-restaurantes" class="hover:underline">Para restaurantes</a>
-            <a href="{{ route('login') }}" class="hover:underline">Iniciar sesión</a>
+            <a href="#como-funciona" class="hover:text-brand-terracotta">Cómo funciona</a>
+            <a href="#funciones" class="hover:text-brand-terracotta">Funciones</a>
+            <a href="#preguntas" class="hover:text-brand-terracotta">Preguntas</a>
+            <a href="{{ \App\Support\Dominio::url('auth') }}" class="font-bold text-brand-terracotta hover:underline">Iniciar sesión</a>
         </nav>
     </x-slot:header>
 
@@ -88,71 +89,53 @@
         {{-- Cómo funciona --}}
         <section id="como-funciona" aria-labelledby="titulo-como-funciona" class="{{ $franja }} scroll-mt-4 bg-brand-beigeCard py-16 shadow-[0_0_0_100vmax_var(--color-brand-beigeCard)]">
             <div class="text-center">
-                <h2 id="titulo-como-funciona" class="text-3xl font-extrabold md:text-4xl">Cómo funciona</h2>
+                <h2 id="titulo-como-funciona" class="text-3xl font-extrabold">Cómo funciona</h2>
                 <p class="mt-2 text-brand-dark/80">Pedir con TuCarta toma tres pasos.</p>
             </div>
+
             <ol class="mt-10 grid gap-6 md:grid-cols-3">
-                @foreach ($pasos as [$titulo, $texto])
-                    <li class="relative rounded-3xl border border-brand-beigeBorder bg-white p-6 pt-10 transition hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none">
-                        <span aria-hidden="true" class="absolute -top-5 left-6 flex size-12 items-center justify-center rounded-2xl bg-brand-terracotta text-xl font-extrabold text-white">{{ $loop->iteration }}</span>
-                        <h3 class="text-lg font-bold">{{ $titulo }}</h3>
-                        <p class="mt-2 text-brand-dark/80">{{ $texto }}</p>
+                @foreach ($pasos as $i => [$titulo, $detalle])
+                    <li class="rounded-2xl border border-brand-beigeBorder bg-white p-6">
+                        <p class="text-xs font-bold uppercase tracking-widest text-brand-terracotta">Paso {{ $i + 1 }}</p>
+                        <h3 class="mt-2 text-lg font-bold">{{ $titulo }}</h3>
+                        <p class="mt-2 text-sm text-brand-dark/80">{{ $detalle }}</p>
                     </li>
                 @endforeach
             </ol>
         </section>
 
-        {{-- Para restaurantes --}}
-        <section id="para-restaurantes" aria-labelledby="titulo-restaurantes" class="{{ $franja }} bg-brand-beigeBg py-16">
-            <h2 id="titulo-restaurantes" class="max-w-3xl text-3xl font-extrabold md:text-4xl">¿Tienes un restaurante? Presenta tu carta en TuCarta</h2>
-            <p class="mt-3 max-w-2xl text-brand-dark/80">
-                Muestra tu menú en un solo lugar y recibe los pedidos de tus clientes por WhatsApp.
-            </p>
-            <ul class="mt-8 grid gap-4 md:grid-cols-3">
-                @foreach ($funciones as [$titulo, $texto, $estilo])
-                    <li class="rounded-3xl border border-brand-beigeBorder p-6 {{ $estilo }}">
-                        <h3 class="text-xl font-extrabold">{{ $titulo }}</h3>
-                        <p class="mt-2 opacity-90">{{ $texto }}</p>
-                    </li>
+        {{-- Funciones --}}
+        <section id="funciones" aria-labelledby="titulo-funciones" class="py-16">
+            <div class="text-center">
+                <h2 id="titulo-funciones" class="text-3xl font-extrabold">Pensado para negocios locales</h2>
+                <p class="mt-2 text-brand-dark/80">Todo lo que necesitas para recibir pedidos sin complicaciones.</p>
+            </div>
+
+            <div class="mt-10 grid gap-5 md:grid-cols-3">
+                @foreach ($funciones as [$titulo, $detalle, $estilo])
+                    <div class="rounded-2xl border border-brand-beigeBorder p-6 {{ $estilo }}">
+                        <h3 class="text-lg font-bold">{{ $titulo }}</h3>
+                        <p class="mt-2 text-sm opacity-85">{{ $detalle }}</p>
+                    </div>
                 @endforeach
-            </ul>
+            </div>
         </section>
 
         {{-- Preguntas frecuentes --}}
-        <section aria-labelledby="titulo-preguntas" class="mx-auto w-full max-w-3xl pb-16">
-            <h2 id="titulo-preguntas" class="text-center text-3xl font-extrabold">Preguntas frecuentes</h2>
-            <div class="mt-6 flex flex-col gap-3">
-                @foreach ($preguntas as [$pregunta, $respuesta])
-                    <details class="rounded-2xl border border-brand-beigeBorder bg-brand-beigeCard px-5">
-                        <summary class="cursor-pointer py-4 font-bold">{{ $pregunta }}</summary>
-                        <p class="pb-4 text-brand-dark/80">{{ $respuesta }}</p>
-                    </details>
-                @endforeach
+        <section id="preguntas" aria-labelledby="titulo-preguntas" class="{{ $franja }} bg-brand-beigeCard py-16 shadow-[0_0_0_100vmax_var(--color-brand-beigeCard)]">
+            <div class="mx-auto max-w-3xl">
+                <h2 id="titulo-preguntas" class="text-center text-3xl font-extrabold">Preguntas frecuentes</h2>
+
+                <div class="mt-8 flex flex-col gap-4">
+                    @foreach ($preguntas as [$pregunta, $respuesta])
+                        <div class="rounded-2xl border border-brand-beigeBorder bg-white p-5">
+                            <h3 class="font-bold">{{ $pregunta }}</h3>
+                            <p class="mt-1 text-sm text-brand-dark/80">{{ $respuesta }}</p>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </section>
 
-        {{-- Invitación final --}}
-        <section aria-labelledby="titulo-final" class="{{ $franja }} flex flex-col items-center gap-4 bg-brand-teal py-16 text-center text-white shadow-[0_0_0_100vmax_var(--color-brand-teal)]">
-            <h2 id="titulo-final" class="text-3xl font-extrabold md:text-4xl">Conoce TuCarta</h2>
-            <p class="max-w-xl text-white/90">
-                Registra tu negocio para presentar tu menú a tus clientes. Si ya tienes cuenta, entra a tu panel.
-            </p>
-            <div class="flex flex-wrap justify-center gap-3">
-                <x-button variant="terracotta" :href="route('auto-registro.create')">Registrar mi negocio</x-button>
-                <a href="{{ route('login') }}" class="inline-flex min-h-[44px] items-center rounded-lg border border-white/60 px-4 text-sm font-bold hover:bg-white/10">Iniciar sesión</a>
-            </div>
-        </section>
-
-        <footer class="flex flex-wrap items-center justify-between gap-4 pt-10 text-sm">
-            <p class="font-bold">TuCarta</p>
-            <nav aria-label="Navegación del pie de página" class="flex flex-wrap gap-4">
-                <a href="#inicio" class="hover:underline">Inicio</a>
-                <a href="#como-funciona" class="hover:underline">Cómo funciona</a>
-                <a href="#para-restaurantes" class="hover:underline">Para restaurantes</a>
-                <a href="{{ route('privacidad') }}" class="hover:underline">Privacidad</a>
-                <a href="{{ route('terminos') }}" class="hover:underline">Términos</a>
-            </nav>
-            <p>&copy; {{ date('Y') }} TuCarta</p>
-        </footer>
     </div>
 </x-layouts.app>
