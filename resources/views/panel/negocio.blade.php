@@ -16,6 +16,12 @@
                 </x-tarjeta-enlace>
             @endif
 
+            @if (auth()->user()->tienePermiso(App\Enums\ClavePermiso::MarcarAgotado))
+                <x-tarjeta-enlace :href="route('disponibilidad.index')" titulo="Disponibilidad de hoy">
+                    Marca en un toque qué productos se agotaron.
+                </x-tarjeta-enlace>
+            @endif
+
             <x-tarjeta-enlace :href="route('negocio.publico')" titulo="Ver mi página">
                 Así ven tu negocio tus clientes.
             </x-tarjeta-enlace>

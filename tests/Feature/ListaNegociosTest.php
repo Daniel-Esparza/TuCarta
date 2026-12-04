@@ -71,7 +71,7 @@ class ListaNegociosTest extends TestCase
                 'tacos-zafiro',
                 'Activo',
                 '12',
-                $negocio->fresh()->created_at->format('d/m/Y'),
+                $negocio->fresh()->created_at->setTimezone($negocio->zona_horaria ?: 'America/Mexico_City')->format('d/m/Y'),
             ]);
     }
 

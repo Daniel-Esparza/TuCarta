@@ -193,10 +193,12 @@ class MetricasTest extends TestCase
         $negocio = Negocio::factory()->create();
         $empleado = $this->empleadoConPermisos($negocio, [ClavePermiso::VerMetricas]);
 
-        $mesPasado = now()->startOfMonth()->subMonth()->startOfMonth();
+        // El mes se cuenta en la hora del negocio.
+        $zona = $negocio->zona_horaria ?: 'America/Mexico_City';
+        $mesPasado = now($zona)->startOfMonth()->subMonth()->startOfMonth();
 
         $this->pedido($negocio, EstadoPedido::Recibido, 100, [], now()->toDateTimeString());
-        $this->pedido($negocio, EstadoPedido::Recibido, 250, [], $mesPasado->copy()->addDays(2)->toDateTimeString());
+        $this->pedido($negocio, EstadoPedido::Recibido, 250, [], $mesPasado->copy()->addDays(2)->utc()->toDateTimeString());
 
         $this->actingAs($empleado);
 

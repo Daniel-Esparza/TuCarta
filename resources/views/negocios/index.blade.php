@@ -16,7 +16,7 @@
         @endif
 
         <form method="GET" action="{{ route('negocios.index') }}" class="grid gap-3 md:grid-cols-[1fr_16rem_auto] md:items-end">
-            <x-campo nombre="q" etiqueta="Buscar" tipo="search" :valor="request('q')" placeholder="Nombre o direccion web" />
+            <x-campo nombre="q" etiqueta="Buscar" tipo="search" :valor="request('q')" placeholder="Nombre o dirección web" />
 
             <x-select nombre="estado" etiqueta="Estado">
                 <option value="">Todos los estados</option>
@@ -33,24 +33,24 @@
                 No se encontraron negocios.
             </p>
         @else
-            <x-tabla :encabezados="['Nombre', 'Direccion web', 'Estado', 'Productos', 'Fecha de alta', 'Acciones']">
+            <x-tabla :encabezados="['Nombre', 'Dirección web', 'Estado', 'Productos', 'Fecha de alta', 'Acciones']">
                 @foreach ($negocios as $negocio)
                     <x-tabla.fila>
                         <x-tabla.celda etiqueta="Nombre">{{ $negocio->nombre }}</x-tabla.celda>
                         <x-tabla.celda etiqueta="Direccion web">{{ $negocio->subdominio }}</x-tabla.celda>
                         <x-tabla.celda etiqueta="Estado"><x-estado-negocio :estado="$negocio->estado" /></x-tabla.celda>
                         <x-tabla.celda etiqueta="Productos">{{ $negocio->items_count }}</x-tabla.celda>
-                        <x-tabla.celda etiqueta="Fecha de alta">{{ $negocio->created_at->format('d/m/Y') }}</x-tabla.celda>
+                        <x-tabla.celda etiqueta="Fecha de alta">{{ $negocio->created_at->setTimezone($negocio->zona_horaria ?: 'America/Mexico_City')->format('d/m/Y') }}</x-tabla.celda>
                         <x-tabla.celda etiqueta="Acciones">
                             @if ($negocio->estado === App\Enums\EstadoNegocio::Suspendido)
                                 <x-confirmar :accion="route('negocios.reactivar', $negocio)" metodo="PATCH"
                                              etiqueta="Reactivar" titulo="Reactivar este negocio"
-                                             mensaje="Su menu volvera a estar disponible para clientes."
+                                             mensaje="Su menú volverá a estar disponible para los clientes."
                                              confirmar="Reactivar" />
                             @elseif ($negocio->estado === App\Enums\EstadoNegocio::Activo)
                                 <x-confirmar :accion="route('negocios.suspender', $negocio)" metodo="PATCH"
                                              etiqueta="Suspender" titulo="Suspender este negocio"
-                                             mensaje="Su menu mostrara un aviso. No se borra su informacion."
+                                             mensaje="Su menú mostrará un aviso. No se borra su información."
                                              confirmar="Suspender" />
                             @endif
                         </x-tabla.celda>

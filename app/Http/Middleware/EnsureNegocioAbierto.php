@@ -13,19 +13,17 @@ use Symfony\Component\HttpFoundation\Response;
  * Usa Negocio::estaAbierto() de US-19a: el cierre temporal manda sobre el horario.
  * Va dentro del grupo del subdominio: el middleware "negocio" ya descartó los negocios
  * que no están activos. El bloqueo se hace aquí, en el servidor; esconder el botón no basta.
- *
- * Todavía no existe el envío real de pedidos. Este middleware se aplica hoy a una ruta de
- * prueba y debe ponerse en la ruta que envíe el pedido cuando exista.
+ * Al cliente se le explica que el negocio está cerrado y cómo volver al menú.
  */
 class EnsureNegocioAbierto
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless(
-            app(NegocioActual::class)->negocio()->estaAbierto(),
-            403,
-            'El negocio está cerrado y no recibe pedidos en este momento.'
-        );
+        $negocio = app(NegocioActual::class)->negocio();
+
+        if (! $negocio->estaAbierto()) {
+            return response()->view('negocio.cerrado', ['negocio' => $negocio], 403);
+        }
 
         return $next($request);
     }
