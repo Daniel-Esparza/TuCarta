@@ -6,7 +6,18 @@ Proyecto de la materia Arquitectura Avanzada de Aplicaciones Web (UTSLP).
 
 ## Ejecutar el proyecto
 
-Solo necesitas **Git** y **Docker Desktop abierto**. No hace falta instalar PHP, Composer, Node ni PostgreSQL. Estos comandos funcionan igual en PowerShell, CMD, macOS y Linux:
+Solo necesitas **Git** y **Docker**. No hace falta instalar PHP, Composer, Node ni PostgreSQL.
+
+- **Windows y macOS:** instala [Git](https://git-scm.com/downloads) y [Docker Desktop](https://www.docker.com/products/docker-desktop/), y deja Docker Desktop abierto.
+- **Linux (Debian 13):** instala Git y Docker desde la terminal, agrega tu usuario al grupo `docker` y después cierra sesión y vuelve a entrar:
+
+  ```
+  sudo apt update
+  sudo apt install -y git docker.io docker-compose
+  sudo usermod -aG docker $USER
+  ```
+
+Con eso, estos comandos funcionan igual en PowerShell, CMD, macOS y Linux:
 
 ```
 git clone https://github.com/Daniel-Esparza/TuCarta.git
@@ -31,7 +42,7 @@ Usa esa dirección y no `localhost`: las sesiones se comparten entre los subdomi
 | El puerto 80 está ocupado | Apaga con `docker compose down` y levanta en otro puerto. PowerShell: `$env:APP_PORT=8080; docker compose up -d`. CMD: `set APP_PORT=8080` y luego `docker compose up -d`. macOS o Linux: `APP_PORT=8080 docker compose up -d`. Después abre http://tucarta.localhost:8080 |
 | El puerto 5432 está ocupado | Igual que el anterior, con la variable `FORWARD_DB_PORT` (por ejemplo `5433`) |
 | Ya lo habías intentado antes | Empieza limpio: en esa carpeta corre `docker compose down -v`, borra la carpeta y vuelve a clonar |
-| `docker` no se reconoce o no conecta | Abre Docker Desktop y espera a que diga que está corriendo |
+| `docker` no se reconoce o no conecta | En Windows y macOS, abre Docker Desktop y espera a que diga que está corriendo. En Linux, revisa que hayas cerrado sesión y vuelto a entrar después de agregarte al grupo `docker` |
 | Las páginas cargan lento en Windows | Es normal si la carpeta está en el disco de Windows. Si tienes WSL, clona dentro de una carpeta de Ubuntu |
 
 Para apagarlo: `docker compose down`. Para borrar también la base de datos: `docker compose down -v`.
