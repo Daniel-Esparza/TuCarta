@@ -6,6 +6,7 @@ services:
             args:
                 WWWGROUP: '${WWWGROUP:-1000}'
         image: 'sail-8.5/app'
+        pull_policy: never
         entrypoint: ['bash', '/var/www/html/docker/app/preparar.sh']
         restart: on-failure:5
         extra_hosts:
@@ -22,6 +23,9 @@ services:
             IGNITION_LOCAL_SITES_PATH: '${PWD:-}'
         volumes:
             - '.:/var/www/html'
+            - 'node-modules:/var/www/html/node_modules'
+            - 'archivos-publicos:/var/www/html/storage/app/public'
+            - 'archivos-publicos:/var/www/html/public/storage'
         networks:
             - sail
         depends_on:
@@ -29,6 +33,14 @@ services:
                 condition: service_healthy
     pgsql:
         image: 'postgres:16-alpine'
+        # Base "testing" para php artisan test. Se crea aquí y no con un archivo montado
+        # para que Docker Desktop solo pida compartir la carpeta del proyecto.
+        entrypoint:
+            - sh
+            - '-c'
+            - |
+              printf '%s\n' "SELECT 'CREATE DATABASE testing' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'testing')\gexec" > /docker-entrypoint-initdb.d/10-create-testing-database.sql
+              exec docker-entrypoint.sh postgres
         ports:
             - '${FORWARD_DB_PORT:-5432}:5432'
         environment:
@@ -38,7 +50,6 @@ services:
             POSTGRES_PASSWORD: '${DB_PASSWORD:-password}'
         volumes:
             - 'sail-pgsql:/var/lib/postgresql/data'
-            - './docker/pgsql/create-testing-database.sql:/docker-entrypoint-initdb.d/10-create-testing-database.sql'
         networks:
             - sail
         healthcheck:
@@ -73,4 +84,8 @@ networks:
         driver: bridge
 volumes:
     sail-pgsql:
+        driver: local
+    node-modules:
+        driver: local
+    archivos-publicos:
         driver: local
