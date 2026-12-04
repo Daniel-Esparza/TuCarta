@@ -4,7 +4,22 @@
 set -e
 
 cd /var/www/html
+
+# La aplicación trabaja con el mismo usuario dueño de la carpeta del proyecto.
+# En Windows y macOS la carpeta ya se puede escribir y no cambia nada. En Linux,
+# si se clonó con otro usuario o como root, se usa ese usuario para no fallar por permisos.
 usuario="${WWWUSER:-1000}:${WWWGROUP:-1000}"
+if ! gosu "$usuario" test -w . ; then
+    dueno="$(stat -c %u .)"
+    grupo="$(stat -c %g .)"
+    if [ "$dueno" = 0 ]; then
+        export SUPERVISOR_PHP_USER=root COMPOSER_ALLOW_SUPERUSER=1
+        unset WWWUSER
+    else
+        export WWWUSER="$dueno" WWWGROUP="$grupo"
+    fi
+    usuario="$dueno:$grupo"
+fi
 
 como_usuario() {
     gosu "$usuario" env HOME=/tmp COMPOSER_PROCESS_TIMEOUT=0 "$@"
