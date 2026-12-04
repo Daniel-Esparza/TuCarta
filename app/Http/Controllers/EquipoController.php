@@ -68,8 +68,8 @@ class EquipoController extends Controller
             'email_verified_at' => now(),
         ]);
 
-        // US-23: el empleado solo avanza pedidos y marca agotados.
-        foreach ([ClavePermiso::AvanzarPedidos, ClavePermiso::MarcarAgotado] as $clave) {
+        // US-23: el empleado ve y avanza pedidos y marca agotados.
+        foreach ([ClavePermiso::VerPedidos, ClavePermiso::AvanzarPedidos, ClavePermiso::MarcarAgotado] as $clave) {
             $empleado->otorgarPermiso($clave, $request->user()->negocio, $request->user());
         }
 

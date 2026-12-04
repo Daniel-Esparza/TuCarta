@@ -6,7 +6,7 @@
             <h1 class="text-xl font-extrabold">Equipo de trabajo</h1>
             <p class="text-sm text-brand-dark/70">
                 Crea cuentas de empleado para tu negocio y desactiva a quien ya no trabaje aquí.
-                Un empleado puede avanzar pedidos y marcar agotados. Nada más.
+                Un empleado puede ver y avanzar los pedidos y marcar productos agotados. Nada más.
             </p>
         </header>
 

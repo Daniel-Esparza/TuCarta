@@ -27,15 +27,18 @@ class MetricasController extends Controller
     {
         $datos = $this->validar($request);
 
+        // Los días se cuentan en la hora del negocio, no en la del servidor.
+        $zona = $negocioActual->negocio()->zona_horaria ?: 'America/Mexico_City';
+
         $hasta = isset($datos['hasta'])
-            ? Carbon::parse($datos['hasta'])->endOfDay()
-            : now()->endOfDay();
+            ? Carbon::parse($datos['hasta'], $zona)->endOfDay()
+            : now($zona)->endOfDay();
         $desde = isset($datos['desde'])
-            ? Carbon::parse($datos['desde'])->startOfDay()
+            ? Carbon::parse($datos['desde'], $zona)->startOfDay()
             : $hasta->copy()->startOfMonth()->startOfDay();
 
         $negocioId = $negocioActual->id();
-        $rango = [$desde, $hasta];
+        $rango = [$desde->copy()->utc(), $hasta->copy()->utc()];
 
         $totales = DB::table('pedidos')
             ->where('negocio_id', $negocioId)

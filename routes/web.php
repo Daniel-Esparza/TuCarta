@@ -185,6 +185,8 @@ Route::domain('{subdominio}.'.$dominio)->middleware(['negocio', 'auth', 'negocio
         ->middleware('permiso:ver_metricas')->name('metricas.index');
 
     // US-08: producto agotado o disponible
+    Route::get('/disponibilidad', [ProductoDisponibilidadController::class, 'index'])
+        ->middleware('permiso:marcar_agotado')->name('disponibilidad.index');
     Route::patch('/productos/{producto}/disponibilidad', [ProductoDisponibilidadController::class, 'alternar'])
         ->middleware('permiso:marcar_agotado')->name('productos.disponibilidad');
 

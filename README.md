@@ -6,7 +6,18 @@ Proyecto de la materia Arquitectura Avanzada de Aplicaciones Web (UTSLP).
 
 ## Ejecutar el proyecto
 
-Solo necesitas **Git** y **Docker Desktop abierto**. No hace falta instalar PHP, Composer, Node ni PostgreSQL. Estos comandos funcionan igual en PowerShell, CMD, macOS y Linux:
+Solo necesitas **Git** y **Docker**. No hace falta instalar PHP, Composer, Node ni PostgreSQL.
+
+- **Windows y macOS:** instala [Git](https://git-scm.com/downloads) y [Docker Desktop](https://www.docker.com/products/docker-desktop/), y deja Docker Desktop abierto.
+- **Linux (Debian 13):** instala Git y Docker desde la terminal, agrega tu usuario al grupo `docker` y después cierra sesión y vuelve a entrar:
+
+  ```
+  sudo apt update
+  sudo apt install -y git docker.io docker-compose
+  sudo usermod -aG docker $USER
+  ```
+
+Con eso, estos comandos funcionan igual en PowerShell, CMD, macOS y Linux:
 
 ```
 git clone https://github.com/Daniel-Esparza/TuCarta.git
@@ -31,40 +42,10 @@ Usa esa dirección y no `localhost`: las sesiones se comparten entre los subdomi
 | El puerto 80 está ocupado | Apaga con `docker compose down` y levanta en otro puerto. PowerShell: `$env:APP_PORT=8080; docker compose up -d`. CMD: `set APP_PORT=8080` y luego `docker compose up -d`. macOS o Linux: `APP_PORT=8080 docker compose up -d`. Después abre http://tucarta.localhost:8080 |
 | El puerto 5432 está ocupado | Igual que el anterior, con la variable `FORWARD_DB_PORT` (por ejemplo `5433`) |
 | Ya lo habías intentado antes | Empieza limpio: en esa carpeta corre `docker compose down -v`, borra la carpeta y vuelve a clonar |
-| `docker` no se reconoce o no conecta | Abre Docker Desktop y espera a que diga que está corriendo |
+| `docker` no se reconoce o no conecta | En Windows y macOS, abre Docker Desktop y espera a que diga que está corriendo. En Linux, revisa que hayas cerrado sesión y vuelto a entrar después de agregarte al grupo `docker` |
 | Las páginas cargan lento en Windows | Es normal si la carpeta está en el disco de Windows. Si tienes WSL, clona dentro de una carpeta de Ubuntu |
 
 Para apagarlo: `docker compose down`. Para borrar también la base de datos: `docker compose down -v`.
-
-### Probar el inicio de sesión con Google (HTTPS local)
-
-Google OAuth no acepta direcciones `.localhost`, por lo que para probar **Continuar con Google** se usa el dominio `lvh.me` (que apunta automáticamente a `127.0.0.1`) junto con HTTPS local:
-
-1. Copia el archivo de ejemplo y agrega en `.env` las variables de HTTPS y las credenciales de Google proporcionadas en la entrega:
-   ```bash
-   cp .env.example .env
-   ```
-   ```env
-   APP_URL=https://lvh.me
-   APP_PORT=8080
-   TUCARTA_DOMINIO=lvh.me
-   COMPOSE_PROFILES=https
-
-   GOOGLE_CLIENT_ID=tu_id
-   GOOGLE_CLIENT_SECRET=tu_secreto
-   GOOGLE_REDIRECT_URI=https://lvh.me
-   ```
-   *(Si el puerto `8080` está ocupado, cámbialo en `APP_PORT`, por ejemplo `8081`).*
-
-2. Genera el certificado SSL local con `mkcert` (ver [docs/servidor.md](docs/servidor.md)) y levanta los contenedores:
-   ```bash
-   chmod +x ./docker/certs/generar-certificado.sh
-   ./docker/certs/generar-certificado.sh
-   docker compose down
-   docker compose up -d
-   ```
-
-3. Abre **https://lvh.me** (acepta la advertencia de certificado local si aparece), agrega un producto al carrito, ve a confirmar el pedido y pulsa **Continuar con Google**.
 
 ## Cuentas de prueba
 
@@ -78,9 +59,9 @@ La contraseña de todas es `password`. Se inicia sesión en http://auth.tucarta.
 | `ana@sushi-ana.tucarta.local` | Dueña de Sushi Ana | Todo el panel de su negocio |
 | `marco@tacos-juan.tucarta.local` | Empleado de Tacos Juan | Ver y avanzar pedidos, y marcar agotados |
 
-Los clientes no necesitan cuenta para pedir. Si quieren una, la crean en https://lvh.me o desde la confirmación del pedido, y les sirve en todos los negocios.
+Los clientes no necesitan cuenta para pedir. Si quieren una, la crean en http://tucarta.localhost/registro o desde la confirmación del pedido, y les sirve en todos los negocios.
 
-Negocios de prueba, cada uno con su menú: http://tacos-juan.lvh.me, http://sushi-ana.lvh.me, http://pizza-nova.lvh.me y http://dragon-z.lvh.me
+Negocios de prueba, cada uno con su menú: http://tacos-juan.tucarta.localhost, http://sushi-ana.tucarta.localhost, http://pizza-nova.tucarta.localhost y http://dragon-z.tucarta.localhost.
 
 ## Recorrido sugerido
 

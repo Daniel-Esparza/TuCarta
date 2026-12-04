@@ -43,7 +43,7 @@
                     <x-tabla.celda etiqueta="Dirección web">{{ $negocio->subdominio }}</x-tabla.celda>
                     <x-tabla.celda etiqueta="WhatsApp">{{ $negocio->telefono_whatsapp }}</x-tabla.celda>
                     <x-tabla.celda etiqueta="Correo">{{ $negocio->correo_contacto }}</x-tabla.celda>
-                    <x-tabla.celda etiqueta="Solicitud">{{ $negocio->created_at->format('d/m/Y') }}</x-tabla.celda>
+                    <x-tabla.celda etiqueta="Solicitud">{{ $negocio->created_at->setTimezone($negocio->zona_horaria ?: 'America/Mexico_City')->format('d/m/Y') }}</x-tabla.celda>
                     <x-tabla.celda etiqueta="Estado"><x-estado-negocio :estado="$negocio->estado" /></x-tabla.celda>
                     <x-tabla.celda etiqueta="Acciones">
                         <div class="flex flex-wrap gap-2">
