@@ -4,11 +4,35 @@
 set -e
 
 cd /var/www/html
+
+# La aplicación trabaja con el mismo usuario dueño de la carpeta del proyecto.
+# En Windows y macOS la carpeta ya se puede escribir y no cambia nada. En Linux,
+# si se clonó con otro usuario o como root, se usa ese usuario para no fallar por permisos.
 usuario="${WWWUSER:-1000}:${WWWGROUP:-1000}"
+if ! gosu "$usuario" test -w . ; then
+    dueno="$(stat -c %u .)"
+    grupo="$(stat -c %g .)"
+    if [ "$dueno" = 0 ]; then
+        export SUPERVISOR_PHP_USER=root COMPOSER_ALLOW_SUPERUSER=1
+        unset WWWUSER
+    else
+        export WWWUSER="$dueno" WWWGROUP="$grupo"
+    fi
+    usuario="$dueno:$grupo"
+fi
 
 como_usuario() {
     gosu "$usuario" env HOME=/tmp COMPOSER_PROCESS_TIMEOUT=0 "$@"
 }
+
+# node_modules y los archivos públicos (public/storage) viven en volúmenes de Docker
+# (ver compose.yaml): en Windows la carpeta compartida no admite symlinks.
+# Los volúmenes nacen a nombre de root; se le dan al usuario de la aplicación.
+for carpeta in node_modules storage/app/public; do
+    if [ -d "$carpeta" ]; then
+        chown "$usuario" "$carpeta"
+    fi
+done
 
 if [ ! -f .env ]; then
     como_usuario cp .env.example .env
@@ -24,7 +48,8 @@ if ! grep -qE '^APP_KEY=.+' .env; then
     como_usuario php artisan key:generate --force
 fi
 
-# Enlace public/storage para que se vean los logos y las fotos.
+# Logos y fotos: con Docker, public/storage ya es el mismo volumen que storage/app/public.
+# El enlace solo hace falta si el proyecto corre sin ese volumen.
 if [ ! -e public/storage ]; then
     como_usuario php artisan storage:link
 fi
