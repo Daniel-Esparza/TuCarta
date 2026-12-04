@@ -25,6 +25,15 @@ como_usuario() {
     gosu "$usuario" env HOME=/tmp COMPOSER_PROCESS_TIMEOUT=0 "$@"
 }
 
+# node_modules y los archivos públicos (public/storage) viven en volúmenes de Docker
+# (ver compose.yaml): en Windows la carpeta compartida no admite symlinks.
+# Los volúmenes nacen a nombre de root; se le dan al usuario de la aplicación.
+for carpeta in node_modules storage/app/public; do
+    if [ -d "$carpeta" ]; then
+        chown "$usuario" "$carpeta"
+    fi
+done
+
 if [ ! -f .env ]; then
     como_usuario cp .env.example .env
 fi
@@ -39,7 +48,8 @@ if ! grep -qE '^APP_KEY=.+' .env; then
     como_usuario php artisan key:generate --force
 fi
 
-# Enlace public/storage para que se vean los logos y las fotos.
+# Logos y fotos: con Docker, public/storage ya es el mismo volumen que storage/app/public.
+# El enlace solo hace falta si el proyecto corre sin ese volumen.
 if [ ! -e public/storage ]; then
     como_usuario php artisan storage:link
 fi
